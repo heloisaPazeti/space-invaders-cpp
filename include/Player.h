@@ -1,5 +1,7 @@
 #pragma once
 
+#include <SDL.h>
+
 class Input;
 class Renderer;
 class Texture;
@@ -15,6 +17,9 @@ public:
     // Where a bullet fired by the player should start.
     float centerX() const;  // Horizontal middle of the cannon
     float top() const;      // Top edge of the cannon
+
+    // Collision box in screen coordinates.
+    SDL_FRect hitbox() const;
 
 private:
     float x_;

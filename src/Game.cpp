@@ -2,6 +2,7 @@
 #include "Game.h"
 #include "Config.h"
 #include "Sprites.h"
+#include "Collision.h"
 
 #include <algorithm>
 #include <chrono>
@@ -74,41 +75,6 @@ void Game::processEvents() {
     }
 }
 
-void Game::update(double deltaTime) {
-    player_.update(deltaTime, input_);
-
-    invaderGrid_.update(deltaTime);
-
-    // TEMPORARY: press K to kill one invader and watch the formation speed up.
-    // Real collisions come in the next part, so remove this block then.
-    if (input_.wasPressed(SDL_SCANCODE_K)) {
-        for (Invader& invader : invaderGrid_.invaders()) {
-            if (invader.isAlive()) {
-                invader.kill();
-                break;
-            }
-        }
-    }
-
-    // Space fires, but only if the player has not used up all its bullets.
-    // wasPressed() is true for a single update, so holding the key down
-    // does not fire a stream of bullets.
-    if (input_.wasPressed(SDL_SCANCODE_SPACE) &&
-        playerBullets_.size() < Config::kMaxPlayerBullets) {
-        spawnPlayerBullet();
-    }
-
-    for (Bullet& bullet : playerBullets_) {
-        bullet.update(deltaTime);
-    }
-
-    // Remove bullets that left the screen. We do this AFTER the loop above:
-    // erasing from a vector while iterating over it invalidates iterators.
-    std::erase_if(playerBullets_, [](const Bullet& bullet) {
-        return bullet.isOffscreen();
-    });
-}
-
 void Game::spawnPlayerBullet() {
     const SDL_Rect& sprite = Sprites::kPlayerBullet;
 
@@ -120,12 +86,102 @@ void Game::spawnPlayerBullet() {
     playerBullets_.emplace_back(x, y, -Config::kPlayerBulletSpeed, sprite);
 }
 
+void Game::update(double deltaTime) {
+    player_.update(deltaTime, input_);
+    invaderGrid_.update(deltaTime);
+
+    // Space fires, but only if the player has not used up all its bullets.
+    if (input_.wasPressed(SDL_SCANCODE_SPACE) &&
+        playerBullets_.size() < Config::kMaxPlayerBullets) {
+        spawnPlayerBullet();
+    }
+
+    updateInvaderShooting(deltaTime);
+
+    for (Bullet& bullet : playerBullets_) {
+        bullet.update(deltaTime);
+    }
+    for (Bullet& bullet : invaderBullets_) {
+        bullet.update(deltaTime);
+    }
+
+    handleCollisions();
+
+    // Remove bullets that left the screen or hit something. We do this last,
+    // after every loop above: erasing while iterating invalidates iterators.
+    const auto isSpent = [](const Bullet& bullet) {
+        return bullet.isOffscreen() || bullet.isDestroyed();
+    };
+    std::erase_if(playerBullets_, isSpent);
+    std::erase_if(invaderBullets_, isSpent);
+}
+
+void Game::updateInvaderShooting(double deltaTime) {
+    invaderShotTimer_ += deltaTime;
+    if (invaderShotTimer_ < nextInvaderShotDelay_) return;
+
+    // Time to shoot: restart the timer and pick a new random delay.
+    invaderShotTimer_ = 0.0;
+    nextInvaderShotDelay_ = std::uniform_real_distribution<double>(
+        Config::kInvaderShotDelayMin, Config::kInvaderShotDelayMax)(rng_);
+
+    if (invaderBullets_.size() < Config::kMaxInvaderBullets) {
+        spawnInvaderBullet();
+    }
+}
+
+void Game::spawnInvaderBullet() {
+    const std::vector<const Invader*> shooters = invaderGrid_.shooters();
+    if (shooters.empty()) return;
+
+    // Pick one of the allowed shooters at random.
+    std::uniform_int_distribution<std::size_t> pick(0, shooters.size() - 1);
+    const SDL_FRect box = shooters[pick(rng_)]->hitbox();
+
+    const SDL_Rect& sprite = Sprites::kInvaderBullet;
+
+    // Start centered under the invader's body.
+    const float x = box.x + box.w / 2.0f - static_cast<float>(sprite.w) / 2.0f;
+    const float y = box.y + box.h;
+
+    // Positive velocity = moving down the screen.
+    invaderBullets_.emplace_back(x, y, Config::kInvaderBulletSpeed, sprite);
+}
+
+void Game::handleCollisions() {
+    // Player bullets vs invaders.
+    for (Bullet& bullet : playerBullets_) {
+        for (Invader& invader : invaderGrid_.invaders()) {
+            if (!invader.isAlive()) continue;
+
+            if (Collision::intersects(bullet.hitbox(), invader.hitbox())) {
+                invader.kill();
+                bullet.destroy();
+                break;  // One bullet kills at most one invader
+            }
+        }
+    }
+
+    // Invader bullets vs player.
+    const SDL_FRect playerBox = player_.hitbox();
+    for (Bullet& bullet : invaderBullets_) {
+        if (Collision::intersects(bullet.hitbox(), playerBox)) {
+            bullet.destroy();
+            // TODO (next part): the player loses a life here.
+        }
+    }
+}
+
 void Game::render() {
     renderer_.clear();
 
     invaderGrid_.render(renderer_, spriteSheet_);
     player_.render(renderer_, spriteSheet_);
+
     for (const Bullet& bullet : playerBullets_) {
+        bullet.render(renderer_, spriteSheet_);
+    }
+    for (const Bullet& bullet : invaderBullets_) {
         bullet.render(renderer_, spriteSheet_);
     }
 

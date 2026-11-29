@@ -20,3 +20,7 @@ bool Bullet::isOffscreen() const {
     const float bottom = y_ + static_cast<float>(sprite_.h);
     return bottom < 0.0f || y_ > static_cast<float>(Config::kLogicalHeight);
 }
+
+SDL_FRect Bullet::hitbox() const {
+    return SDL_FRect{x_, y_, static_cast<float>(sprite_.w), static_cast<float>(sprite_.h)};
+}

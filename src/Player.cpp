@@ -11,6 +11,7 @@
 namespace {
 // The sprite size defines the player's size on screen.
 constexpr float kWidth = static_cast<float>(Sprites::kPlayer.w);
+constexpr float kHeight = static_cast<float>(Sprites::kPlayer.h);
 }  // namespace
 
 Player::Player()
@@ -41,4 +42,8 @@ float Player::centerX() const {
 
 float Player::top() const {
     return y_;
+}
+
+SDL_FRect Player::hitbox() const {
+    return SDL_FRect{x_, y_, kWidth, kHeight};
 }

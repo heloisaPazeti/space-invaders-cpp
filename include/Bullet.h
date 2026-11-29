@@ -18,9 +18,17 @@ public:
     // True once the bullet has completely left the screen (vertically).
     bool isOffscreen() const;
 
+    // Collision box in screen coordinates.
+    SDL_FRect hitbox() const;
+
+    // Mark the bullet as spent (it hit something). It is removed later.
+    void destroy() { destroyed_ = true; }
+    bool isDestroyed() const { return destroyed_; }
+
 private:
     float    x_;
     float    y_;
     float    velocityY_;
     SDL_Rect sprite_;  // Which part of the sprite sheet to draw
+    bool     destroyed_ = false;
 };

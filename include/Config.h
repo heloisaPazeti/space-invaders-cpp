@@ -24,6 +24,13 @@ constexpr float kPlayerStartY = 220.0f;
 constexpr float       kPlayerBulletSpeed = 220.0f;  // Pixels per second
 constexpr std::size_t kMaxPlayerBullets  = 1;       // Classic rule: one shot at a time
 
+constexpr float       kInvaderBulletSpeed = 90.0f;  // Pixels per second
+constexpr std::size_t kMaxInvaderBullets  = 3;      // Invader shots alive at once
+
+// Random delay between invader shots, in seconds.
+constexpr double kInvaderShotDelayMin = 0.4;
+constexpr double kInvaderShotDelayMax = 1.4;
+
 // --- Invaders --------------------------------------------------------------
 constexpr int   kInvaderRows     = 5;
 constexpr int   kInvaderColumns  = 11;

@@ -48,6 +48,23 @@ std::size_t InvaderGrid::aliveCount() const {
                       [](const Invader& invader) { return invader.isAlive(); }));
 }
 
+std::vector<const Invader*> InvaderGrid::shooters() const {
+    std::vector<const Invader*> result;
+
+    for (int column = 0; column < Config::kInvaderColumns; ++column) {
+        // Walk up the column starting from the bottom row; stop at the first living invader.
+        for (int row = Config::kInvaderRows - 1; row >= 0; --row) {
+            // The invaders are stored row by row, so this is the index of (row, column).
+            const auto index = static_cast<std::size_t>(row * Config::kInvaderColumns + column);
+            if (invaders_[index].isAlive()) {
+                result.push_back(&invaders_[index]);
+                break;
+            }
+        }
+    }
+    return result;
+}
+
 void InvaderGrid::step() {
     // The walking animation flips on every step, like in the arcade.
     animationFrame_ = 1 - animationFrame_;

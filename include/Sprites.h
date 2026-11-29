@@ -17,4 +17,6 @@ constexpr SDL_Rect invaderFrame(int type, int frame) {
     return SDL_Rect{frame * kInvaderCellSize, type * kInvaderCellSize,
                     kInvaderCellSize, kInvaderCellSize};
 }
+
+constexpr SDL_Rect kInvaderBullet{38, 21, 3, 7};
 }  // namespace Sprites

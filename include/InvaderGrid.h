@@ -24,6 +24,12 @@ public:
     std::vector<Invader>& invaders() { return invaders_; }
     const std::vector<Invader>& invaders() const { return invaders_; }
 
+    // The invaders allowed to shoot: the lowest living invader of each column.
+    // Like in the arcade, an invader never shoots through another one.
+    // The pointers are only valid for as long as the grid exists and is not rebuilt.
+    std::vector<const Invader*> shooters() const;
+
+
 private:
     void   step();                       // One jump of the whole formation
     bool   wouldHitEdge(float dx) const; // Would moving by dx leave the playfield?
