@@ -20,6 +20,17 @@ constexpr SDL_Rect invaderFrame(int type, int frame) {
 
 constexpr SDL_Rect kInvaderBullet{38, 21, 3, 7};
 
+constexpr SDL_Rect kUfo{48, 5, 16, 7};
+
+// Explosion: two 16x16 frames stacked vertically (frame 0 is the small burst,
+// frame 1 is the expanded one). The burst is centered in its cell.
+constexpr int kExplosionCellSize   = 16;
+constexpr int kExplosionFrameCount = 2;
+
+constexpr SDL_Rect explosionFrame(int frame) {
+    return SDL_Rect{32, 48 + frame * kExplosionCellSize, kExplosionCellSize, kExplosionCellSize};
+}
+
 // --- SpaceInvaders_Health.png ------------------------------------------------
 // Six frames stacked vertically: frame 0 = full bar (5 segments) ... frame 5 = empty.
 constexpr int kHealthFrameWidth  = 32;

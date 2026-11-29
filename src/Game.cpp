@@ -28,13 +28,24 @@ std::string padScore(int score) {
     return digits;
 }
 
+struct Point {
+    float x;
+    float y;
+};
+
+Point centerOf(const SDL_FRect& box) {
+    return Point{box.x + box.w / 2.0f, box.y + box.h / 2.0f};
+}
+
 }  // namespace
 
 Game::Game()
     : renderer_("Space Invaders",
                 Config::kLogicalWidth, Config::kLogicalHeight, Config::kWindowScale),
       spriteSheet_(renderer_.native(), assetPath("SpaceInvaders.png")),
-      healthTexture_(renderer_.native(), assetPath("SpaceInvaders_Health.png")) {}
+      healthTexture_(renderer_.native(), assetPath("SpaceInvaders_Health.png")) {
+    ufoTimer_ = randomInRange(Config::kUfoDelayMin, Config::kUfoDelayMax);
+}
 
 void Game::run() {
     using Clock = std::chrono::steady_clock;
@@ -74,6 +85,10 @@ void Game::processEvents() {
 }
 
 void Game::update(double deltaTime) {
+    // Effects keep animating in every state, so the last explosion
+    // is not frozen when the wave ends.
+    updateEffects(deltaTime);
+
     switch (state_) {
         case GameState::Playing:
             updatePlaying(deltaTime);
@@ -90,6 +105,7 @@ void Game::update(double deltaTime) {
 void Game::updatePlaying(double deltaTime) {
     player_.update(deltaTime, input_);
     invaderGrid_.update(deltaTime);
+    updateUfo(deltaTime);
 
     if (input_.wasPressed(SDL_SCANCODE_SPACE) &&
         playerBullets_.size() < Config::kMaxPlayerBullets) {
@@ -121,12 +137,46 @@ void Game::updateInvaderShooting(double deltaTime) {
     if (invaderShotTimer_ < nextInvaderShotDelay_) return;
 
     invaderShotTimer_ = 0.0;
-    nextInvaderShotDelay_ = std::uniform_real_distribution<double>(
-        Config::kInvaderShotDelayMin, Config::kInvaderShotDelayMax)(rng_);
+    nextInvaderShotDelay_ = randomInRange(Config::kInvaderShotDelayMin,
+                                          Config::kInvaderShotDelayMax);
 
     if (invaderBullets_.size() < Config::kMaxInvaderBullets) {
         spawnInvaderBullet();
     }
+}
+
+void Game::updateUfo(double deltaTime) {
+    if (ufo_) {
+        ufo_->update(deltaTime);
+        if (ufo_->isOffscreen()) {
+            ufo_.reset();
+        }
+        return;  // Only one UFO at a time; the timer waits until it is gone
+    }
+
+    ufoTimer_ -= deltaTime;
+    if (ufoTimer_ > 0.0) return;
+
+    ufoTimer_ = randomInRange(Config::kUfoDelayMin, Config::kUfoDelayMax);
+    if (invaderGrid_.aliveCount() >= Config::kUfoMinInvadersAlive) {
+        spawnUfo();
+    }
+}
+
+void Game::updateEffects(double deltaTime) {
+    for (Explosion& explosion : explosions_) {
+        explosion.update(deltaTime);
+    }
+    std::erase_if(explosions_, [](const Explosion& explosion) {
+        return explosion.isFinished();
+    });
+
+    for (ScorePopup& popup : popups_) {
+        popup.timeLeft -= deltaTime;
+    }
+    std::erase_if(popups_, [](const ScorePopup& popup) {
+        return popup.timeLeft <= 0.0;
+    });
 }
 
 void Game::spawnPlayerBullet() {
@@ -153,18 +203,41 @@ void Game::spawnInvaderBullet() {
     invaderBullets_.emplace_back(x, y, Config::kInvaderBulletSpeed, sprite);
 }
 
+void Game::spawnUfo() {
+    const int direction = (rng_() % 2 == 0) ? 1 : -1;
+
+    std::uniform_int_distribution<std::size_t> pick(0, Config::kUfoPoints.size() - 1);
+    const int points = Config::kUfoPoints[pick(rng_)];
+
+    ufo_.emplace(direction, points);
+}
+
 void Game::handleCollisions() {
-    // Player bullets vs invaders.
+    // Player bullets vs invaders and the UFO.
     for (Bullet& bullet : playerBullets_) {
         for (Invader& invader : invaderGrid_.invaders()) {
             if (!invader.isAlive()) continue;
 
             if (Collision::intersects(bullet.hitbox(), invader.hitbox())) {
+                const Point center = centerOf(invader.hitbox());
+                explosions_.emplace_back(center.x, center.y);
+
                 score_ += invader.points();
                 invader.kill();
                 bullet.destroy();
                 break;  // One bullet kills at most one invader
             }
+        }
+        if (bullet.isDestroyed()) continue;  // Already used on an invader
+
+        if (ufo_ && Collision::intersects(bullet.hitbox(), ufo_->hitbox())) {
+            const Point center = centerOf(ufo_->hitbox());
+            explosions_.emplace_back(center.x, center.y);
+            popups_.push_back(ScorePopup{center.x, center.y, ufo_->points(), Config::kPopupDuration});
+
+            score_ += ufo_->points();
+            ufo_.reset();  // The UFO is gone: read what we need from it BEFORE this line
+            bullet.destroy();
         }
     }
 
@@ -175,6 +248,9 @@ void Game::handleCollisions() {
             bullet.destroy();  // The bullet is always spent, even if the player is protected
 
             if (!player_.isInvulnerable()) {
+                const Point center = centerOf(playerBox);
+                explosions_.emplace_back(center.x, center.y);
+
                 --lives_;
                 player_.hit();
             }
@@ -197,6 +273,10 @@ void Game::resetField() {
     invaderGrid_ = InvaderGrid(waveIndex_);
     playerBullets_.clear();
     invaderBullets_.clear();
+    explosions_.clear();
+    popups_.clear();
+    ufo_.reset();
+    ufoTimer_             = randomInRange(Config::kUfoDelayMin, Config::kUfoDelayMax);
     invaderShotTimer_     = 0.0;
     nextInvaderShotDelay_ = Config::kInvaderShotDelayMax;
     state_ = GameState::Playing;
@@ -215,9 +295,16 @@ void Game::restart() {
     resetField();
 }
 
+double Game::randomInRange(double low, double high) {
+    return std::uniform_real_distribution<double>(low, high)(rng_);
+}
+
 void Game::render() {
     renderer_.clear();
 
+    if (ufo_) {
+        ufo_->render(renderer_, spriteSheet_);
+    }
     invaderGrid_.render(renderer_, spriteSheet_);
     player_.render(renderer_, spriteSheet_);
 
@@ -226,6 +313,19 @@ void Game::render() {
     }
     for (const Bullet& bullet : invaderBullets_) {
         bullet.render(renderer_, spriteSheet_);
+    }
+
+    for (const Explosion& explosion : explosions_) {
+        explosion.render(renderer_, spriteSheet_);
+    }
+
+    // Score labels such as "300", centered where the UFO died.
+    constexpr int kPopupScale = 1;
+    for (const ScorePopup& popup : popups_) {
+        const std::string text = std::to_string(popup.points);
+        const float width = static_cast<float>(Text::width(text, kPopupScale));
+        Text::draw(renderer_, text, popup.x - width / 2.0f, popup.y - 2.5f,
+                   kPopupScale, Text::kCream);
     }
 
     renderHud();

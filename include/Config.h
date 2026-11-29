@@ -72,6 +72,20 @@ constexpr int    kMaxWaveStartOffsets = 4;     // Cap, so it never starts on top
 constexpr double kWaveSpeedupPerWave  = 0.08;  // Step interval shrinks by 8% per wave
 constexpr double kMinWaveSpeedFactor  = 0.5;   // ...but never below 50% of the original
 
+// --- UFO (bonus ship) ------------------------------------------------------
+constexpr float  kUfoY        = 22.0f;  // Flies just under the HUD
+constexpr float  kUfoSpeed    = 40.0f;  // Pixels per second
+constexpr double kUfoDelayMin = 15.0;   // Seconds between UFOs (counted from when the last one left)
+constexpr double kUfoDelayMax = 25.0;
+constexpr std::size_t kUfoMinInvadersAlive = 8;  // No UFO when the formation is almost dead
+
+// Bonus for shooting the UFO. One value is picked at random when the UFO appears.
+constexpr std::array<int, 4> kUfoPoints{50, 100, 150, 300};
+
+// --- Visual effects --------------------------------------------------------
+constexpr double kExplosionFrameTime = 0.12;  // Seconds each explosion frame is shown
+constexpr double kPopupDuration      = 0.8;   // Seconds a "+300" style label stays on screen
+
 // --- HUD -------------------------------------------------------------------
 constexpr float kHudMargin = 4.0f;
 }  // namespace Config
