@@ -43,7 +43,9 @@ Game::Game()
     : renderer_("Space Invaders",
                 Config::kLogicalWidth, Config::kLogicalHeight, Config::kWindowScale),
       spriteSheet_(renderer_.native(), assetPath("SpaceInvaders.png")),
-      healthTexture_(renderer_.native(), assetPath("SpaceInvaders_Health.png")) {
+      healthTexture_(renderer_.native(), assetPath("SpaceInvaders_Health.png")),
+      barrierSprite_(BarrierSprite::loadFromSheet(assetPath("SpaceInvaders.png"), Sprites::kBarrier)) {
+    createBarriers();
     ufoTimer_ = randomInRange(Config::kUfoDelayMin, Config::kUfoDelayMax);
 }
 
@@ -212,9 +214,48 @@ void Game::spawnUfo() {
     ufo_.emplace(direction, points);
 }
 
+void Game::createBarriers() {
+    barriers_.clear();
+
+    // Spread the barriers evenly: equal gaps between them and at both screen edges.
+    const float barrierWidth = static_cast<float>(barrierSprite_.width());
+    const float totalWidth   = static_cast<float>(Config::kBarrierCount) * barrierWidth;
+    const float gap = (static_cast<float>(Config::kLogicalWidth) - totalWidth) /
+                      static_cast<float>(Config::kBarrierCount + 1);
+
+    for (int i = 0; i < Config::kBarrierCount; ++i) {
+        const float x = gap + static_cast<float>(i) * (barrierWidth + gap);
+        barriers_.emplace_back(x, Config::kBarrierY, barrierSprite_);
+    }
+}
+
 void Game::handleCollisions() {
+    // Invaders crush any barrier pixel they walk over.
+    for (const Invader& invader : invaderGrid_.invaders()) {
+        if (!invader.isAlive()) continue;
+        for (Barrier& barrier : barriers_) {
+            barrier.eraseInside(invader.hitbox());
+        }
+    }
+
+    // Bullets from both sides bite chunks out of the barriers. This runs first:
+    // a barrier is always between a bullet and its target, so it absorbs the
+    // bullet before the checks below can see it.
+    for (std::vector<Bullet>* bullets : {&playerBullets_, &invaderBullets_}) {
+        for (Bullet& bullet : *bullets) {
+            for (Barrier& barrier : barriers_) {
+                if (barrier.hitByBullet(bullet, rng_)) {
+                    bullet.destroy();
+                    break;
+                }
+            }
+        }
+    }
+
     // Player bullets vs invaders and the UFO.
     for (Bullet& bullet : playerBullets_) {
+        if (bullet.isDestroyed()) continue;  // Already absorbed by a barrier
+
         for (Invader& invader : invaderGrid_.invaders()) {
             if (!invader.isAlive()) continue;
 
@@ -244,6 +285,8 @@ void Game::handleCollisions() {
     // Invader bullets vs player.
     const SDL_FRect playerBox = player_.hitbox();
     for (Bullet& bullet : invaderBullets_) {
+        if (bullet.isDestroyed()) continue;  // Already absorbed by a barrier
+
         if (Collision::intersects(bullet.hitbox(), playerBox)) {
             bullet.destroy();  // The bullet is always spent, even if the player is protected
 
@@ -271,6 +314,7 @@ void Game::updateGameState() {
 void Game::resetField() {
     // Assigning a fresh object replaces the old grid completely.
     invaderGrid_ = InvaderGrid(waveIndex_);
+    createBarriers();  // Barriers are rebuilt on every new wave and on restart
     playerBullets_.clear();
     invaderBullets_.clear();
     explosions_.clear();
@@ -304,6 +348,9 @@ void Game::render() {
 
     if (ufo_) {
         ufo_->render(renderer_, spriteSheet_);
+    }
+    for (const Barrier& barrier : barriers_) {
+        barrier.render(renderer_);
     }
     invaderGrid_.render(renderer_, spriteSheet_);
     player_.render(renderer_, spriteSheet_);

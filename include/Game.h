@@ -4,6 +4,7 @@
 #include <random>
 #include <vector>
 
+#include "Barrier.h"
 #include "Bullet.h"
 #include "Config.h"
 #include "Explosion.h"
@@ -49,6 +50,7 @@ private:
     void spawnPlayerBullet();
     void spawnInvaderBullet();
     void spawnUfo();
+    void createBarriers();
     void handleCollisions();
     void updateGameState();
 
@@ -68,9 +70,12 @@ private:
     Renderer    renderer_;
     Texture     spriteSheet_;
     Texture     healthTexture_;
+    BarrierSprite barrierSprite_;
     Input       input_;
     Player      player_;
     InvaderGrid invaderGrid_;
+
+    std::vector<Barrier> barriers_;
 
     std::vector<Bullet> playerBullets_;
     std::vector<Bullet> invaderBullets_;

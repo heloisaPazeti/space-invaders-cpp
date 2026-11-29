@@ -72,6 +72,11 @@ constexpr int    kMaxWaveStartOffsets = 4;     // Cap, so it never starts on top
 constexpr double kWaveSpeedupPerWave  = 0.08;  // Step interval shrinks by 8% per wave
 constexpr double kMinWaveSpeedFactor  = 0.5;   // ...but never below 50% of the original
 
+// --- Barriers --------------------------------------------------------------
+constexpr int   kBarrierCount       = 4;
+constexpr float kBarrierY           = 186.0f;  // Between the invaders and the player
+constexpr int   kBarrierBlastRadius = 3;       // Pixels erased around a bullet impact
+
 // --- UFO (bonus ship) ------------------------------------------------------
 constexpr float  kUfoY        = 22.0f;  // Flies just under the HUD
 constexpr float  kUfoSpeed    = 40.0f;  // Pixels per second

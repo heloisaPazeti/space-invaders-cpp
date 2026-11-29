@@ -31,6 +31,10 @@ constexpr SDL_Rect explosionFrame(int frame) {
     return SDL_Rect{32, 48 + frame * kExplosionCellSize, kExplosionCellSize, kExplosionCellSize};
 }
 
+// The intact barrier. Its pixels are copied at startup and then eroded one
+// bullet at a time, so the damaged-barrier sprites in the sheet are not needed.
+constexpr SDL_Rect kBarrier{51, 20, 26, 12};
+
 // --- SpaceInvaders_Health.png ------------------------------------------------
 // Six frames stacked vertically: frame 0 = full bar (5 segments) ... frame 5 = empty.
 constexpr int kHealthFrameWidth  = 32;

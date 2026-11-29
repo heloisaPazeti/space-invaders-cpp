@@ -18,6 +18,8 @@ public:
     // True once the bullet has completely left the screen (vertically).
     bool isOffscreen() const;
 
+    bool movesDown() const { return velocityY_ > 0.0f; }
+
     // Collision box in screen coordinates.
     SDL_FRect hitbox() const;
 
