@@ -7,4 +7,14 @@ namespace Sprites {
 
 constexpr SDL_Rect kPlayer{68, 4, 9, 10};
 constexpr SDL_Rect kPlayerBullet{39, 5, 1, 6};
+
+// Invaders live in a grid of 16x16 cells: one row per invader type,
+// and two columns (frame 0 and frame 1) for the 2-frame animation.
+constexpr int kInvaderCellSize = 16;
+constexpr int kInvaderTypes    = 5;
+
+constexpr SDL_Rect invaderFrame(int type, int frame) {
+    return SDL_Rect{frame * kInvaderCellSize, type * kInvaderCellSize,
+                    kInvaderCellSize, kInvaderCellSize};
+}
 }  // namespace Sprites

@@ -77,6 +77,19 @@ void Game::processEvents() {
 void Game::update(double deltaTime) {
     player_.update(deltaTime, input_);
 
+    invaderGrid_.update(deltaTime);
+
+    // TEMPORARY: press K to kill one invader and watch the formation speed up.
+    // Real collisions come in the next part, so remove this block then.
+    if (input_.wasPressed(SDL_SCANCODE_K)) {
+        for (Invader& invader : invaderGrid_.invaders()) {
+            if (invader.isAlive()) {
+                invader.kill();
+                break;
+            }
+        }
+    }
+
     // Space fires, but only if the player has not used up all its bullets.
     // wasPressed() is true for a single update, so holding the key down
     // does not fire a stream of bullets.
@@ -110,6 +123,7 @@ void Game::spawnPlayerBullet() {
 void Game::render() {
     renderer_.clear();
 
+    invaderGrid_.render(renderer_, spriteSheet_);
     player_.render(renderer_, spriteSheet_);
     for (const Bullet& bullet : playerBullets_) {
         bullet.render(renderer_, spriteSheet_);

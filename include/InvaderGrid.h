@@ -1,0 +1,37 @@
+#pragma once
+
+#include <cstddef>
+#include <vector>
+
+#include "Invader.h"
+
+class Renderer;
+class Texture;
+
+// The whole invader formation. In the original game the invaders do not move
+// smoothly: the whole group moves in small jumps, all at once, and the jumps
+// get more frequent as invaders die. That is what this class implements.
+class InvaderGrid {
+public:
+    InvaderGrid();
+
+    void update(double deltaTime);
+    void render(Renderer& renderer, const Texture& spriteSheet) const;
+
+    std::size_t aliveCount() const;
+
+    // Access to the invaders (needed for collisions in the next part).
+    std::vector<Invader>& invaders() { return invaders_; }
+    const std::vector<Invader>& invaders() const { return invaders_; }
+
+private:
+    void   step();                       // One jump of the whole formation
+    bool   wouldHitEdge(float dx) const; // Would moving by dx leave the playfield?
+    void   moveAll(float dx, float dy);
+    double currentStepInterval() const;  // Seconds between steps right now
+
+    std::vector<Invader> invaders_;
+    int    direction_      = 1;    // +1 = moving right, -1 = moving left
+    int    animationFrame_ = 0;    // 0 or 1, flips on every step
+    double stepTimer_      = 0.0;  // Time accumulated since the last step
+};

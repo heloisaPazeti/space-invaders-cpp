@@ -7,6 +7,7 @@
 #include "Player.h"
 #include "Renderer.h"
 #include "Texture.h"
+#include "InvaderGrid.h"
 
 // Owns every game object and runs the main loop.
 class Game {
@@ -30,6 +31,7 @@ private:
     Texture    spriteSheet_;
     Input      input_;
     Player     player_;
+    InvaderGrid invaderGrid_;
 
     std::vector<Bullet> playerBullets_;
 
