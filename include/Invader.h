@@ -25,6 +25,8 @@ public:
     // frame is 0 or 1 (animation frame). Dead invaders are not drawn.
     void render(Renderer& renderer, const Texture& spriteSheet, int frame) const;
 
+    int  points() const;  // Score awarded for killing this invader
+
 private:
     float x_;
     float y_;

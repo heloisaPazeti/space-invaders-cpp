@@ -13,14 +13,20 @@ constexpr std::array<int, Config::kInvaderRows> kRowTypes{1, 0, 4, 2, 3};
 
 }  // namespace
 
-InvaderGrid::InvaderGrid() {
+InvaderGrid::InvaderGrid(int waveIndex) {
+    // Each wave starts a little lower (up to a cap) and steps a little faster.
+    const int   offsets = std::min(waveIndex, Config::kMaxWaveStartOffsets);
+    const float startY  = Config::kInvaderStartY + static_cast<float>(offsets) * Config::kWaveStartOffsetY;
+    speedFactor_ = std::max(Config::kMinWaveSpeedFactor,
+                            1.0 - static_cast<double>(waveIndex) * Config::kWaveSpeedupPerWave);
+
     invaders_.reserve(Config::kInvaderRows * Config::kInvaderColumns);
 
     for (int row = 0; row < Config::kInvaderRows; ++row) {
         for (int column = 0; column < Config::kInvaderColumns; ++column) {
             const float x = Config::kInvaderStartX + static_cast<float>(column) * Config::kInvaderSpacingX;
-            const float y = Config::kInvaderStartY + static_cast<float>(row) * Config::kInvaderSpacingY;
-            invaders_.emplace_back(x, y, kRowTypes[row]);
+            const float y = startY + static_cast<float>(row) * Config::kInvaderSpacingY;
+            invaders_.emplace_back(x, y, kRowTypes[static_cast<std::size_t>(row)]);
         }
     }
 }
@@ -28,12 +34,29 @@ InvaderGrid::InvaderGrid() {
 void InvaderGrid::update(double deltaTime) {
     stepTimer_ += deltaTime;
 
+    // 'while' (not 'if'): on late waves the interval can be shorter than one
+    // update, and the formation must still keep up.
     const double interval = currentStepInterval();
-    if (stepTimer_ >= interval) {
-        // Subtract (instead of resetting to zero) so leftover time is not lost.
+    while (stepTimer_ >= interval) {
         stepTimer_ -= interval;
         step();
     }
+}
+
+bool InvaderGrid::hasReachedY(float y) const {
+    return std::any_of(invaders_.begin(), invaders_.end(), [y](const Invader& invader) {
+        if (!invader.isAlive()) return false;
+        const SDL_FRect box = invader.hitbox();
+        return box.y + box.h >= y;
+    });
+}
+
+double InvaderGrid::currentStepInterval() const {
+    const double aliveRatio = static_cast<double>(aliveCount()) /
+                              static_cast<double>(invaders_.size());
+    const double baseInterval = Config::kStepIntervalFast +
+                                (Config::kStepIntervalSlow - Config::kStepIntervalFast) * aliveRatio;
+    return baseInterval * speedFactor_;
 }
 
 void InvaderGrid::render(Renderer& renderer, const Texture& spriteSheet) const {
@@ -103,12 +126,4 @@ void InvaderGrid::moveAll(float dx, float dy) {
     for (Invader& invader : invaders_) {
         invader.move(dx, dy);
     }
-}
-
-double InvaderGrid::currentStepInterval() const {
-    // Linear interpolation between "fast" (1 invader left) and "slow" (all alive).
-    const double aliveRatio = static_cast<double>(aliveCount()) /
-                              static_cast<double>(invaders_.size());
-    return Config::kStepIntervalFast +
-           (Config::kStepIntervalSlow - Config::kStepIntervalFast) * aliveRatio;
 }

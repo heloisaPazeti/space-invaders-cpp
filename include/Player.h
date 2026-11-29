@@ -6,7 +6,6 @@ class Input;
 class Renderer;
 class Texture;
 
-// The player's cannon at the bottom of the screen.
 class Player {
 public:
     Player();
@@ -14,14 +13,16 @@ public:
     void update(double deltaTime, const Input& input);
     void render(Renderer& renderer, const Texture& spriteSheet) const;
 
-    // Where a bullet fired by the player should start.
-    float centerX() const;  // Horizontal middle of the cannon
-    float top() const;      // Top edge of the cannon
+    // Called when the player is hit: starts a short period of protection.
+    void hit();
+    bool isInvulnerable() const { return invulnerableTimer_ > 0.0; }
 
-    // Collision box in screen coordinates.
+    float centerX() const;
+    float top() const;
     SDL_FRect hitbox() const;
 
 private:
-    float x_;
-    float y_;
+    float  x_;
+    float  y_;
+    double invulnerableTimer_ = 0.0;  // Seconds of protection left
 };

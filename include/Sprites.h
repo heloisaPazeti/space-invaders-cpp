@@ -19,4 +19,13 @@ constexpr SDL_Rect invaderFrame(int type, int frame) {
 }
 
 constexpr SDL_Rect kInvaderBullet{38, 21, 3, 7};
+
+// --- SpaceInvaders_Health.png ------------------------------------------------
+// Six frames stacked vertically: frame 0 = full bar (5 segments) ... frame 5 = empty.
+constexpr int kHealthFrameWidth  = 32;
+constexpr int kHealthFrameHeight = 16;
+
+constexpr SDL_Rect healthFrame(int frame) {
+    return SDL_Rect{0, frame * kHealthFrameHeight, kHealthFrameWidth, kHealthFrameHeight};
+}
 }  // namespace Sprites

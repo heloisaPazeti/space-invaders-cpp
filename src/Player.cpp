@@ -9,8 +9,7 @@
 #include "Texture.h"
 
 namespace {
-// The sprite size defines the player's size on screen.
-constexpr float kWidth = static_cast<float>(Sprites::kPlayer.w);
+constexpr float kWidth  = static_cast<float>(Sprites::kPlayer.w);
 constexpr float kHeight = static_cast<float>(Sprites::kPlayer.h);
 }  // namespace
 
@@ -19,21 +18,29 @@ Player::Player()
       y_(Config::kPlayerStartY) {}
 
 void Player::update(double deltaTime, const Input& input) {
-    // Build a direction from the keys: -1 = left, +1 = right, 0 = still.
-    // Pressing both keys cancels out, which is the behavior we want.
     float direction = 0.0f;
     if (input.isHeld(SDL_SCANCODE_LEFT)  || input.isHeld(SDL_SCANCODE_A)) direction -= 1.0f;
     if (input.isHeld(SDL_SCANCODE_RIGHT) || input.isHeld(SDL_SCANCODE_D)) direction += 1.0f;
 
-    // distance = speed * time.
     x_ += direction * Config::kPlayerSpeed * static_cast<float>(deltaTime);
-
-    // Keep the cannon inside the screen.
     x_ = std::clamp(x_, 0.0f, Config::kLogicalWidth - kWidth);
+
+    if (invulnerableTimer_ > 0.0) {
+        invulnerableTimer_ -= deltaTime;
+    }
 }
 
 void Player::render(Renderer& renderer, const Texture& spriteSheet) const {
+    // While protected, blink: hide the sprite every other "blink interval".
+    if (isInvulnerable()) {
+        const int blinkPhase = static_cast<int>(invulnerableTimer_ / Config::kPlayerBlinkInterval);
+        if (blinkPhase % 2 == 0) return;
+    }
     renderer.drawTexture(spriteSheet, Sprites::kPlayer, x_, y_);
+}
+
+void Player::hit() {
+    invulnerableTimer_ = Config::kPlayerInvulnerableTime;
 }
 
 float Player::centerX() const {

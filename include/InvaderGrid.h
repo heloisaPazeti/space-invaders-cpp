@@ -13,7 +13,9 @@ class Texture;
 // get more frequent as invaders die. That is what this class implements.
 class InvaderGrid {
 public:
-    InvaderGrid();
+    // waveIndex is zero-based: 0 is the first wave. Later waves start lower
+    // and move faster.
+    explicit InvaderGrid(int waveIndex = 0);
 
     void update(double deltaTime);
     void render(Renderer& renderer, const Texture& spriteSheet) const;
@@ -29,6 +31,8 @@ public:
     // The pointers are only valid for as long as the grid exists and is not rebuilt.
     std::vector<const Invader*> shooters() const;
 
+    // True if any living invader's bottom edge is at or below the given y.
+    bool hasReachedY(float y) const;
 
 private:
     void   step();                       // One jump of the whole formation
@@ -36,8 +40,10 @@ private:
     void   moveAll(float dx, float dy);
     double currentStepInterval() const;  // Seconds between steps right now
 
+
     std::vector<Invader> invaders_;
     int    direction_      = 1;    // +1 = moving right, -1 = moving left
     int    animationFrame_ = 0;    // 0 or 1, flips on every step
     double stepTimer_      = 0.0;  // Time accumulated since the last step
+    double speedFactor_    = 1.0;  // Multiplies the step interval (smaller = faster)
 };

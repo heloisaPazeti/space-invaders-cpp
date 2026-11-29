@@ -1,15 +1,22 @@
 #pragma once
 
-#include <vector>
 #include <random>
+#include <vector>
 
 #include "Bullet.h"
+#include "Config.h"
 #include "Input.h"
+#include "InvaderGrid.h"
 #include "Player.h"
 #include "Renderer.h"
 #include "Texture.h"
-#include "InvaderGrid.h"
-#include "Config.h"
+
+// What the game is doing right now.
+enum class GameState {
+    Playing,      // Normal gameplay
+    WaveCleared,  // All invaders dead; waiting for Enter to start the next wave
+    GameOver,     // Out of lives, or the invaders reached the player; Enter restarts
+};
 
 // Owns every game object and runs the main loop.
 class Game {
@@ -24,28 +31,41 @@ private:
     void update(double deltaTime);
     void render();
 
-    void spawnPlayerBullet();
-
+    void updatePlaying(double deltaTime);
     void updateInvaderShooting(double deltaTime);
+    void spawnPlayerBullet();
     void spawnInvaderBullet();
     void handleCollisions();
+    void updateGameState();
+
+    void resetField();     // New invader grid, no bullets in the air
+    void startNextWave();  // Keeps score and lives
+    void restart();        // Back to the very beginning
+
+    void renderHud();
+    void renderOverlay();
 
     // NOTE: member order matters. Members are destroyed in reverse order:
     // textures must die before the renderer, and SDL itself must die last.
-    SdlContext sdl_;
-    Renderer   renderer_;
-    Texture    spriteSheet_;
-    Input      input_;
-    Player     player_;
+    SdlContext  sdl_;
+    Renderer    renderer_;
+    Texture     spriteSheet_;
+    Texture     healthTexture_;
+    Input       input_;
+    Player      player_;
     InvaderGrid invaderGrid_;
 
     std::vector<Bullet> playerBullets_;
     std::vector<Bullet> invaderBullets_;
 
-    // Invader shooting: a random delay between shots.
     std::mt19937 rng_{std::random_device{}()};
     double       invaderShotTimer_     = 0.0;
     double       nextInvaderShotDelay_ = Config::kInvaderShotDelayMax;
+
+    GameState state_     = GameState::Playing;
+    int       score_     = 0;
+    int       lives_     = Config::kPlayerLives;
+    int       waveIndex_ = 0;  // Zero-based; shown to the player as waveIndex_ + 1
 
     bool running_ = true;
 };
