@@ -8,7 +8,9 @@ invader formation, destructible barriers, and even the sound effects.
 This is a learning project, built to practice C++. It is an unofficial fan
 project, not affiliated with Taito.
 
-![Gameplay](docs/gameplay.gif)
+<p align="center">
+  <img src="docs/gameplay.gif" alt="Gameplay" width="448">
+</p>
 
 ## Features
 
