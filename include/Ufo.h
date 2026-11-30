@@ -24,5 +24,5 @@ public:
 private:
     float x_;
     float velocityX_;
-    int   points_;
+    int points_;
 };

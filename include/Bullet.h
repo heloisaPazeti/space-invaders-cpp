@@ -28,9 +28,9 @@ public:
     bool isDestroyed() const { return destroyed_; }
 
 private:
-    float    x_;
-    float    y_;
-    float    velocityY_;
-    SDL_Rect sprite_;  // Which part of the sprite sheet to draw
-    bool     destroyed_ = false;
+    float x_;
+    float y_;
+    float velocityY_;
+    SDL_Rect sprite_; // Which part of the sprite sheet to draw
+    bool destroyed_ = false;
 };

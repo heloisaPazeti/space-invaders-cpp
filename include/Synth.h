@@ -33,4 +33,4 @@ Samples sequence(std::initializer_list<Samples> parts);
 // Plays both sounds at the same time. The result is as long as the longer one.
 Samples layer(const Samples& first, const Samples& second);
 
-}  // namespace Synth
+} // namespace Synth

@@ -11,7 +11,7 @@ void Mixer::startLoop(const Synth::Samples& samples) {
     if (samples.empty()) return;
 
     for (const Voice& voice : voices_) {
-        if (voice.samples == &samples && voice.looping) return;  // Already looping
+        if (voice.samples == &samples && voice.looping) return; // Already looping
     }
     acquireVoice() = Voice{&samples, 0, true};
 }
@@ -31,14 +31,14 @@ Mixer::Voice& Mixer::acquireVoice() {
 
     // Every voice is busy: steal the non-looping one that is closest to its end,
     // since cutting it off is the least noticeable.
-    Voice* best = &voices_[0];
+    Voice* best         = &voices_[0];
     double bestProgress = -1.0;
     for (Voice& voice : voices_) {
         if (voice.looping) continue;
-        const double progress = static_cast<double>(voice.position) /
-                                static_cast<double>(voice.samples->size());
+        const double progress =
+            static_cast<double>(voice.position) / static_cast<double>(voice.samples->size());
         if (progress > bestProgress) {
-            best = &voice;
+            best         = &voice;
             bestProgress = progress;
         }
     }
@@ -47,7 +47,7 @@ Mixer::Voice& Mixer::acquireVoice() {
 
 void Mixer::mix(std::int16_t* out, std::size_t count) {
     for (std::size_t i = 0; i < count; ++i) {
-        int sum = 0;  // 'int' leaves room for several 16-bit samples added together
+        int sum = 0; // 'int' leaves room for several 16-bit samples added together
 
         for (Voice& voice : voices_) {
             if (voice.samples == nullptr) continue;
@@ -58,12 +58,11 @@ void Mixer::mix(std::int16_t* out, std::size_t count) {
                 if (voice.looping) {
                     voice.position = 0;
                 } else {
-                    voice = Voice{};  // Finished: free the voice
+                    voice = Voice{}; // Finished: free the voice
                 }
             }
         }
 
-        out[i] = muted_ ? std::int16_t{0}
-                        : static_cast<std::int16_t>(std::clamp(sum, -32768, 32767));
+        out[i] = muted_ ? std::int16_t{0} : static_cast<std::int16_t>(std::clamp(sum, -32768, 32767));
     }
 }

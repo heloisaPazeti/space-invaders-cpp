@@ -16,7 +16,7 @@ public:
     bool isFinished() const;
 
 private:
-    float  x_;  // Top-left corner of the 16x16 frame
-    float  y_;
+    float x_; // Top-left corner of the 16x16 frame
+    float y_;
     double elapsed_ = 0.0;
 };

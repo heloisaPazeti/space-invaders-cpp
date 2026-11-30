@@ -35,15 +35,14 @@ public:
     bool hasReachedY(float y) const;
 
 private:
-    void   step();                       // One jump of the whole formation
-    bool   wouldHitEdge(float dx) const; // Would moving by dx leave the playfield?
-    void   moveAll(float dx, float dy);
-    double currentStepInterval() const;  // Seconds between steps right now
-
+    void step();                       // One jump of the whole formation
+    bool wouldHitEdge(float dx) const; // Would moving by dx leave the playfield?
+    void moveAll(float dx, float dy);
+    double currentStepInterval() const; // Seconds between steps right now
 
     std::vector<Invader> invaders_;
-    int    direction_      = 1;    // +1 = moving right, -1 = moving left
-    int    animationFrame_ = 0;    // 0 or 1, flips on every step
-    double stepTimer_      = 0.0;  // Time accumulated since the last step
-    double speedFactor_    = 1.0;  // Multiplies the step interval (smaller = faster)
+    int direction_      = 1;   // +1 = moving right, -1 = moving left
+    int animationFrame_ = 0;   // 0 or 1, flips on every step
+    double stepTimer_   = 0.0; // Time accumulated since the last step
+    double speedFactor_ = 1.0; // Multiplies the step interval (smaller = faster)
 };

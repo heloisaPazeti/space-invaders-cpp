@@ -22,7 +22,7 @@ public:
     SDL_FRect hitbox() const;
 
 private:
-    float  x_;
-    float  y_;
-    double invulnerableTimer_ = 0.0;  // Seconds of protection left
+    float x_;
+    float y_;
+    double invulnerableTimer_ = 0.0; // Seconds of protection left
 };

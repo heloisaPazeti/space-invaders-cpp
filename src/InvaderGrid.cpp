@@ -11,14 +11,14 @@ namespace {
 // from the top row to the bottom row. Reorder these numbers to taste.
 constexpr std::array<int, Config::kInvaderRows> kRowTypes{1, 0, 4, 2, 3};
 
-}  // namespace
+} // namespace
 
 InvaderGrid::InvaderGrid(int waveIndex) {
     // Each wave starts a little lower (up to a cap) and steps a little faster.
-    const int   offsets = std::min(waveIndex, Config::kMaxWaveStartOffsets);
-    const float startY  = Config::kInvaderStartY + static_cast<float>(offsets) * Config::kWaveStartOffsetY;
-    speedFactor_ = std::max(Config::kMinWaveSpeedFactor,
-                            1.0 - static_cast<double>(waveIndex) * Config::kWaveSpeedupPerWave);
+    const int offsets  = std::min(waveIndex, Config::kMaxWaveStartOffsets);
+    const float startY = Config::kInvaderStartY + static_cast<float>(offsets) * Config::kWaveStartOffsetY;
+    speedFactor_       = std::max(Config::kMinWaveSpeedFactor,
+                                  1.0 - static_cast<double>(waveIndex) * Config::kWaveSpeedupPerWave);
 
     invaders_.reserve(Config::kInvaderRows * Config::kInvaderColumns);
 
@@ -37,7 +37,7 @@ int InvaderGrid::update(double deltaTime) {
     // 'while' (not 'if'): on late waves the interval can be shorter than one
     // update, and the formation must still keep up.
     const double interval = currentStepInterval();
-    int steps = 0;
+    int steps             = 0;
     while (stepTimer_ >= interval) {
         stepTimer_ -= interval;
         step();
@@ -55,10 +55,9 @@ bool InvaderGrid::hasReachedY(float y) const {
 }
 
 double InvaderGrid::currentStepInterval() const {
-    const double aliveRatio = static_cast<double>(aliveCount()) /
-                              static_cast<double>(invaders_.size());
-    const double baseInterval = Config::kStepIntervalFast +
-                                (Config::kStepIntervalSlow - Config::kStepIntervalFast) * aliveRatio;
+    const double aliveRatio = static_cast<double>(aliveCount()) / static_cast<double>(invaders_.size());
+    const double baseInterval =
+        Config::kStepIntervalFast + (Config::kStepIntervalSlow - Config::kStepIntervalFast) * aliveRatio;
     return baseInterval * speedFactor_;
 }
 
@@ -69,9 +68,8 @@ void InvaderGrid::render(Renderer& renderer, const Texture& spriteSheet) const {
 }
 
 std::size_t InvaderGrid::aliveCount() const {
-    return static_cast<std::size_t>(
-        std::count_if(invaders_.begin(), invaders_.end(),
-                      [](const Invader& invader) { return invader.isAlive(); }));
+    return static_cast<std::size_t>(std::count_if(invaders_.begin(), invaders_.end(),
+                                                  [](const Invader& invader) { return invader.isAlive(); }));
 }
 
 std::vector<const Invader*> InvaderGrid::shooters() const {
@@ -113,8 +111,8 @@ bool InvaderGrid::wouldHitEdge(float dx) const {
         if (!invader.isAlive()) continue;
 
         const SDL_FRect box = invader.hitbox();
-        const float left  = box.x + dx;
-        const float right = box.x + box.w + dx;
+        const float left    = box.x + dx;
+        const float right   = box.x + box.w + dx;
 
         if (left < Config::kFormationMargin ||
             right > static_cast<float>(Config::kLogicalWidth) - Config::kFormationMargin) {

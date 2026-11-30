@@ -8,13 +8,12 @@
 namespace {
 constexpr float kWidth  = static_cast<float>(Sprites::kUfo.w);
 constexpr float kHeight = static_cast<float>(Sprites::kUfo.h);
-}  // namespace
+} // namespace
 
 Ufo::Ufo(int direction, int points)
     // Start just outside the screen, on the side it enters from.
     : x_(direction > 0 ? -kWidth : static_cast<float>(Config::kLogicalWidth)),
-      velocityX_(static_cast<float>(direction) * Config::kUfoSpeed),
-      points_(points) {}
+      velocityX_(static_cast<float>(direction) * Config::kUfoSpeed), points_(points) {}
 
 void Ufo::update(double deltaTime) {
     x_ += velocityX_ * static_cast<float>(deltaTime);

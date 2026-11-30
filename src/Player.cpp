@@ -11,15 +11,13 @@
 namespace {
 constexpr float kWidth  = static_cast<float>(Sprites::kPlayer.w);
 constexpr float kHeight = static_cast<float>(Sprites::kPlayer.h);
-}  // namespace
+} // namespace
 
-Player::Player()
-    : x_((Config::kLogicalWidth - kWidth) / 2.0f),
-      y_(Config::kPlayerStartY) {}
+Player::Player() : x_((Config::kLogicalWidth - kWidth) / 2.0f), y_(Config::kPlayerStartY) {}
 
 void Player::update(double deltaTime, const Input& input) {
     float direction = 0.0f;
-    if (input.isHeld(SDL_SCANCODE_LEFT)  || input.isHeld(SDL_SCANCODE_A)) direction -= 1.0f;
+    if (input.isHeld(SDL_SCANCODE_LEFT) || input.isHeld(SDL_SCANCODE_A)) direction -= 1.0f;
     if (input.isHeld(SDL_SCANCODE_RIGHT) || input.isHeld(SDL_SCANCODE_D)) direction += 1.0f;
 
     x_ += direction * Config::kPlayerSpeed * static_cast<float>(deltaTime);

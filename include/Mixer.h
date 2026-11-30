@@ -35,9 +35,9 @@ public:
 
 private:
     struct Voice {
-        const Synth::Samples* samples  = nullptr;  // nullptr = this voice is free
-        std::size_t           position = 0;
-        bool                  looping  = false;
+        const Synth::Samples* samples = nullptr; // nullptr = this voice is free
+        std::size_t position          = 0;
+        bool looping                  = false;
     };
 
     Voice& acquireVoice();

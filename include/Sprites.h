@@ -14,8 +14,7 @@ constexpr int kInvaderCellSize = 16;
 constexpr int kInvaderTypes    = 5;
 
 constexpr SDL_Rect invaderFrame(int type, int frame) {
-    return SDL_Rect{frame * kInvaderCellSize, type * kInvaderCellSize,
-                    kInvaderCellSize, kInvaderCellSize};
+    return SDL_Rect{frame * kInvaderCellSize, type * kInvaderCellSize, kInvaderCellSize, kInvaderCellSize};
 }
 
 constexpr SDL_Rect kInvaderBullet{38, 21, 3, 7};
@@ -43,4 +42,4 @@ constexpr int kHealthFrameHeight = 16;
 constexpr SDL_Rect healthFrame(int frame) {
     return SDL_Rect{0, frame * kHealthFrameHeight, kHealthFrameWidth, kHealthFrameHeight};
 }
-}  // namespace Sprites
+} // namespace Sprites

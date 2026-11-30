@@ -14,14 +14,14 @@ enum class Sound {
     InvaderKilled,
     PlayerHit,
     UfoKilled,
-    UfoFlying,    // Meant to be looped while the UFO is on screen
+    UfoFlying, // Meant to be looped while the UFO is on screen
     WaveCleared,
     GameOver,
     InvaderStep0, // The four notes that play, in order, every time the formation moves
     InvaderStep1,
     InvaderStep2,
     InvaderStep3,
-    Count,        // Not a sound: the number of sounds
+    Count, // Not a sound: the number of sounds
 };
 
 // Plays the sound effects. All sounds are generated in code when the game
@@ -34,7 +34,7 @@ public:
     Audio();
     ~Audio();
 
-    Audio(const Audio&) = delete;
+    Audio(const Audio&)            = delete;
     Audio& operator=(const Audio&) = delete;
 
     void play(Sound sound);
@@ -58,6 +58,6 @@ private:
     // SDL_LockAudioDevice, which blocks the audio thread for that moment.
     Mixer mixer_;
 
-    SDL_AudioDeviceID device_ = 0;   // 0 = no audio device
+    SDL_AudioDeviceID device_ = 0; // 0 = no audio device
     bool audioInitialized_    = false;
 };

@@ -17,7 +17,7 @@ public:
     void kill() { alive_ = false; }
 
     bool isAlive() const { return alive_; }
-    int  type() const { return type_; }
+    int type() const { return type_; }
 
     // Collision box in screen coordinates.
     SDL_FRect hitbox() const;
@@ -25,11 +25,11 @@ public:
     // frame is 0 or 1 (animation frame). Dead invaders are not drawn.
     void render(Renderer& renderer, const Texture& spriteSheet, int frame) const;
 
-    int  points() const;  // Score awarded for killing this invader
+    int points() const; // Score awarded for killing this invader
 
 private:
     float x_;
     float y_;
-    int   type_;
-    bool  alive_ = true;
+    int type_;
+    bool alive_ = true;
 };

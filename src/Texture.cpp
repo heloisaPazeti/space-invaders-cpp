@@ -20,13 +20,12 @@ Texture::~Texture() {
 // Move constructor: steal the resource and leave the other object empty.
 // std::exchange(a, b) returns the old value of a and assigns b to it.
 Texture::Texture(Texture&& other) noexcept
-    : texture_(std::exchange(other.texture_, nullptr)),
-      width_(std::exchange(other.width_, 0)),
+    : texture_(std::exchange(other.texture_, nullptr)), width_(std::exchange(other.width_, 0)),
       height_(std::exchange(other.height_, 0)) {}
 
 Texture& Texture::operator=(Texture&& other) noexcept {
     if (this != &other) {
-        destroy();  // Release whatever we currently own first
+        destroy(); // Release whatever we currently own first
         texture_ = std::exchange(other.texture_, nullptr);
         width_   = std::exchange(other.width_, 0);
         height_  = std::exchange(other.height_, 0);

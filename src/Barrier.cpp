@@ -27,14 +27,12 @@ BarrierSprite BarrierSprite::loadFromSheet(const std::string& path, const SDL_Re
     }
 
     // Convert to a layout we know: 4 bytes per pixel, in the order R, G, B, A.
-    SurfacePtr rgba(SDL_ConvertSurfaceFormat(loaded.get(), SDL_PIXELFORMAT_RGBA32, 0),
-                    SDL_FreeSurface);
+    SurfacePtr rgba(SDL_ConvertSurfaceFormat(loaded.get(), SDL_PIXELFORMAT_RGBA32, 0), SDL_FreeSurface);
     if (!rgba) {
         throw std::runtime_error(std::string("Could not convert image format: ") + SDL_GetError());
     }
 
-    if (region.x < 0 || region.y < 0 ||
-        region.x + region.w > rgba->w || region.y + region.h > rgba->h) {
+    if (region.x < 0 || region.y < 0 || region.x + region.w > rgba->w || region.y + region.h > rgba->h) {
         throw std::runtime_error("Barrier region is outside the image '" + path + "'");
     }
 
@@ -79,8 +77,7 @@ void Barrier::render(Renderer& renderer) const {
             }
 
             renderer.fillRect(x_ + static_cast<float>(column), y_ + static_cast<float>(row),
-                              static_cast<float>(end - column), 1.0f,
-                              first.r, first.g, first.b);
+                              static_cast<float>(end - column), 1.0f, first.r, first.g, first.b);
             column = end;
         }
     }
@@ -90,7 +87,7 @@ std::optional<Barrier::PixelRange> Barrier::overlap(const SDL_FRect& box) const 
     // floor/ceil: a pixel counts as overlapped even if the box covers only part of it.
     const int left   = std::max(0, static_cast<int>(std::floor(box.x - x_)));
     const int top    = std::max(0, static_cast<int>(std::floor(box.y - y_)));
-    const int right  = std::min(width_ - 1,  static_cast<int>(std::ceil(box.x + box.w - x_)) - 1);
+    const int right  = std::min(width_ - 1, static_cast<int>(std::ceil(box.x + box.w - x_)) - 1);
     const int bottom = std::min(height_ - 1, static_cast<int>(std::ceil(box.y + box.h - y_)) - 1);
 
     if (left > right || top > bottom) return std::nullopt;
@@ -115,7 +112,7 @@ bool Barrier::hitByBullet(const Bullet& bullet, std::mt19937& rng) {
             }
         }
     }
-    return false;  // The bullet is over empty pixels only (e.g. the notch)
+    return false; // The bullet is over empty pixels only (e.g. the notch)
 }
 
 void Barrier::eraseInside(const SDL_FRect& box) {
@@ -139,14 +136,13 @@ void Barrier::erodeAround(int centerX, int centerY, std::mt19937& rng) {
         for (int x = centerX - radius; x <= centerX + radius; ++x) {
             if (x < 0 || x >= width_ || y < 0 || y >= height_) continue;
 
-            const int dx = x - centerX;
-            const int dy = y - centerY;
+            const int dx              = x - centerX;
+            const int dy              = y - centerY;
             const int distanceSquared = dx * dx + dy * dy;
 
             // Inside the core of the circle: always erased.
             // On the rim: erased half of the time, which gives a ragged, bitten edge.
-            if (distanceSquared <= innerSquared ||
-                (distanceSquared <= outerSquared && coinFlip(rng))) {
+            if (distanceSquared <= innerSquared || (distanceSquared <= outerSquared && coinFlip(rng))) {
                 pixelAt(x, y).solid = false;
             }
         }
@@ -155,6 +151,5 @@ void Barrier::erodeAround(int centerX, int centerY, std::mt19937& rng) {
 
 std::size_t Barrier::solidPixelCount() const {
     return static_cast<std::size_t>(
-        std::count_if(pixels_.begin(), pixels_.end(),
-                      [](const BarrierPixel& pixel) { return pixel.solid; }));
+        std::count_if(pixels_.begin(), pixels_.end(), [](const BarrierPixel& pixel) { return pixel.solid; }));
 }

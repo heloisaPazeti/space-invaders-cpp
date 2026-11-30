@@ -16,7 +16,7 @@ struct BarrierPixel {
     std::uint8_t r;
     std::uint8_t g;
     std::uint8_t b;
-    bool         solid;
+    bool solid;
 };
 
 // The pixels of an INTACT barrier, read once from the sprite sheet.
@@ -34,8 +34,8 @@ public:
     const std::vector<BarrierPixel>& pixels() const { return pixels_; }
 
 private:
-    int                       width_;
-    int                       height_;
+    int width_;
+    int height_;
     std::vector<BarrierPixel> pixels_;
 };
 
@@ -69,12 +69,14 @@ private:
 
     void erodeAround(int centerX, int centerY, std::mt19937& rng);
 
-    BarrierPixel&       pixelAt(int x, int y)       { return pixels_[static_cast<std::size_t>(y * width_ + x)]; }
-    const BarrierPixel& pixelAt(int x, int y) const { return pixels_[static_cast<std::size_t>(y * width_ + x)]; }
+    BarrierPixel& pixelAt(int x, int y) { return pixels_[static_cast<std::size_t>(y * width_ + x)]; }
+    const BarrierPixel& pixelAt(int x, int y) const {
+        return pixels_[static_cast<std::size_t>(y * width_ + x)];
+    }
 
-    float                     x_;
-    float                     y_;
-    int                       width_;
-    int                       height_;
+    float x_;
+    float y_;
+    int width_;
+    int height_;
     std::vector<BarrierPixel> pixels_;
 };

@@ -12,16 +12,16 @@ public:
     explicit AudioLock(SDL_AudioDeviceID device) : device_(device) { SDL_LockAudioDevice(device_); }
     ~AudioLock() { SDL_UnlockAudioDevice(device_); }
 
-    AudioLock(const AudioLock&) = delete;
+    AudioLock(const AudioLock&)            = delete;
     AudioLock& operator=(const AudioLock&) = delete;
 
 private:
     SDL_AudioDeviceID device_;
 };
 
-constexpr Uint16 kDeviceBufferSamples = 512;  // Smaller = less delay, bigger = safer
+constexpr Uint16 kDeviceBufferSamples = 512; // Smaller = less delay, bigger = safer
 
-}  // namespace
+} // namespace
 
 Audio::Audio() {
     buildSounds();
@@ -34,8 +34,8 @@ Audio::Audio() {
 
     SDL_AudioSpec wanted{};
     wanted.freq     = Synth::kSampleRate;
-    wanted.format   = AUDIO_S16SYS;  // Signed 16-bit, the machine's byte order
-    wanted.channels = 1;             // Mono
+    wanted.format   = AUDIO_S16SYS; // Signed 16-bit, the machine's byte order
+    wanted.channels = 1;            // Mono
     wanted.samples  = kDeviceBufferSamples;
     wanted.callback = &Audio::audioCallback;
     wanted.userdata = this;
@@ -49,12 +49,12 @@ Audio::Audio() {
         return;
     }
 
-    SDL_PauseAudioDevice(device_, 0);  // Devices start paused; 0 = start playing
+    SDL_PauseAudioDevice(device_, 0); // Devices start paused; 0 = start playing
 }
 
 Audio::~Audio() {
     if (device_ != 0) {
-        SDL_CloseAudioDevice(device_);  // Also stops the audio thread
+        SDL_CloseAudioDevice(device_); // Also stops the audio thread
     }
     if (audioInitialized_) {
         SDL_QuitSubSystem(SDL_INIT_AUDIO);
@@ -91,7 +91,7 @@ Sound Audio::stepSound(unsigned index) {
 
 void SDLCALL Audio::audioCallback(void* userdata, Uint8* stream, int length) {
     // Runs on SDL's audio thread, whenever the sound card needs more samples.
-    auto* audio = static_cast<Audio*>(userdata);
+    auto* audio             = static_cast<Audio*>(userdata);
     const std::size_t count = static_cast<std::size_t>(length) / sizeof(std::int16_t);
     audio->mixer_.mix(reinterpret_cast<std::int16_t*>(stream), count);
 }
@@ -114,12 +114,10 @@ void Audio::buildSounds() {
     set(Sound::PlayerShoot, tone(1400.0, 300.0, 0.14, 0.25));
 
     // Invader destroyed: a falling tone with a burst of noise on top.
-    set(Sound::InvaderKilled, layer(tone(500.0, 90.0, 0.18, 0.2),
-                                    noise(0.18, 0.2, 5)));
+    set(Sound::InvaderKilled, layer(tone(500.0, 90.0, 0.18, 0.2), noise(0.18, 0.2, 5)));
 
     // Player hit: a long, deep rumble.
-    set(Sound::PlayerHit, layer(noise(0.6, 0.25, 20),
-                                tone(180.0, 40.0, 0.6, 0.2)));
+    set(Sound::PlayerHit, layer(noise(0.6, 0.25, 20), tone(180.0, 40.0, 0.6, 0.2)));
 
     // UFO shot down: six alternating high and low beeps.
     set(Sound::UfoKilled, sequence({tone(900.0, 900.0, 0.06, 0.2), tone(500.0, 500.0, 0.06, 0.2),

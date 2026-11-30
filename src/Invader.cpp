@@ -7,8 +7,7 @@
 #include "Sprites.h"
 #include "Texture.h"
 
-Invader::Invader(float x, float y, int type)
-    : x_(x), y_(y), type_(type) {}
+Invader::Invader(float x, float y, int type) : x_(x), y_(y), type_(type) {}
 
 void Invader::move(float dx, float dy) {
     x_ += dx;
@@ -16,10 +15,8 @@ void Invader::move(float dx, float dy) {
 }
 
 SDL_FRect Invader::hitbox() const {
-    return SDL_FRect{x_ + Config::kInvaderHitboxOffsetX,
-                     y_ + Config::kInvaderHitboxOffsetY,
-                     Config::kInvaderHitboxWidth,
-                     Config::kInvaderHitboxHeight};
+    return SDL_FRect{x_ + Config::kInvaderHitboxOffsetX, y_ + Config::kInvaderHitboxOffsetY,
+                     Config::kInvaderHitboxWidth, Config::kInvaderHitboxHeight};
 }
 
 void Invader::render(Renderer& renderer, const Texture& spriteSheet, int frame) const {

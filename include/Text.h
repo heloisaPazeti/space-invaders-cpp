@@ -21,8 +21,8 @@ constexpr Color kCream{244, 255, 191};
 constexpr Color kGreen{154, 217, 65};
 
 // 'scale' is the size of one font pixel, in logical pixels.
-int  width(const std::string& text, int scale);
+int width(const std::string& text, int scale);
 void draw(Renderer& renderer, const std::string& text, float x, float y, int scale, Color color);
 void drawCentered(Renderer& renderer, const std::string& text, float y, int scale, Color color);
 
-}  // namespace Text
+} // namespace Text

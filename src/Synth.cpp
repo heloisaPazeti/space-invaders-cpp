@@ -24,7 +24,7 @@ double square(double phase) {
     return phase < 0.5 ? 1.0 : -1.0;
 }
 
-}  // namespace
+} // namespace
 
 Samples tone(double startHz, double endHz, double seconds, double volume) {
     const std::size_t count = sampleCount(seconds);
@@ -32,15 +32,15 @@ Samples tone(double startHz, double endHz, double seconds, double volume) {
 
     double phase = 0.0;
     for (std::size_t i = 0; i < count; ++i) {
-        const double progress  = static_cast<double>(i) / static_cast<double>(count);  // 0.0 -> 1.0
+        const double progress  = static_cast<double>(i) / static_cast<double>(count); // 0.0 -> 1.0
         const double frequency = startHz + (endHz - startHz) * progress;
 
         // Advance by the fraction of a period that one sample represents.
         phase += frequency / kSampleRate;
-        phase -= std::floor(phase);  // Wrap back into [0, 1)
+        phase -= std::floor(phase); // Wrap back into [0, 1)
 
-        const double envelope = 1.0 - progress;  // Linear fade-out
-        out[i] = toSample(square(phase) * volume * envelope);
+        const double envelope = 1.0 - progress; // Linear fade-out
+        out[i]                = toSample(square(phase) * volume * envelope);
     }
     return out;
 }
@@ -53,15 +53,15 @@ Samples noise(double seconds, double volume, int holdSamples) {
     // A tiny linear congruential generator with a fixed seed. We do not need
     // good randomness, and a fixed seed makes every run sound identical.
     std::uint32_t state = 12345u;
-    double value = 0.0;
+    double value        = 0.0;
 
     for (std::size_t i = 0; i < count; ++i) {
         if (i % hold == 0) {
             state = state * 1664525u + 1013904223u;
-            value = static_cast<double>((state >> 16) & 0x7FFF) / 16383.5 - 1.0;  // [-1, 1]
+            value = static_cast<double>((state >> 16) & 0x7FFF) / 16383.5 - 1.0; // [-1, 1]
         }
         const double progress = static_cast<double>(i) / static_cast<double>(count);
-        out[i] = toSample(value * volume * (1.0 - progress));
+        out[i]                = toSample(value * volume * (1.0 - progress));
     }
     return out;
 }
@@ -114,4 +114,4 @@ Samples layer(const Samples& first, const Samples& second) {
     return out;
 }
 
-}  // namespace Synth
+} // namespace Synth

@@ -17,8 +17,8 @@ void Explosion::update(double deltaTime) {
 
 void Explosion::render(Renderer& renderer, const Texture& spriteSheet) const {
     // Which frame is visible depends only on how much time has passed.
-    const int frame = std::min(static_cast<int>(elapsed_ / Config::kExplosionFrameTime),
-                               Sprites::kExplosionFrameCount - 1);
+    const int frame =
+        std::min(static_cast<int>(elapsed_ / Config::kExplosionFrameTime), Sprites::kExplosionFrameCount - 1);
     renderer.drawTexture(spriteSheet, Sprites::explosionFrame(frame), x_, y_);
 }
 
