@@ -31,16 +31,19 @@ InvaderGrid::InvaderGrid(int waveIndex) {
     }
 }
 
-void InvaderGrid::update(double deltaTime) {
+int InvaderGrid::update(double deltaTime) {
     stepTimer_ += deltaTime;
 
     // 'while' (not 'if'): on late waves the interval can be shorter than one
     // update, and the formation must still keep up.
     const double interval = currentStepInterval();
+    int steps = 0;
     while (stepTimer_ >= interval) {
         stepTimer_ -= interval;
         step();
+        ++steps;
     }
+    return steps;
 }
 
 bool InvaderGrid::hasReachedY(float y) const {

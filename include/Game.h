@@ -14,6 +14,7 @@
 #include "Renderer.h"
 #include "Texture.h"
 #include "Ufo.h"
+#include "Audio.h"
 
 // What the game is doing right now.
 enum class GameState {
@@ -51,6 +52,7 @@ private:
     void spawnInvaderBullet();
     void spawnUfo();
     void createBarriers();
+    void removeUfo();
     void handleCollisions();
     void updateGameState();
 
@@ -67,6 +69,7 @@ private:
     // NOTE: member order matters. Members are destroyed in reverse order:
     // textures must die before the renderer, and SDL itself must die last.
     SdlContext  sdl_;
+    Audio audio_;
     Renderer    renderer_;
     Texture     spriteSheet_;
     Texture     healthTexture_;
@@ -90,6 +93,8 @@ private:
     std::mt19937 rng_{std::random_device{}()};
     double       invaderShotTimer_     = 0.0;
     double       nextInvaderShotDelay_ = Config::kInvaderShotDelayMax;
+
+    unsigned stepSoundIndex_ = 0;
 
     GameState state_     = GameState::Playing;
     int       score_     = 0;

@@ -17,7 +17,7 @@ public:
     // and move faster.
     explicit InvaderGrid(int waveIndex = 0);
 
-    void update(double deltaTime);
+    int update(double deltaTime);
     void render(Renderer& renderer, const Texture& spriteSheet) const;
 
     std::size_t aliveCount() const;

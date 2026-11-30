@@ -87,6 +87,10 @@ void Game::processEvents() {
 }
 
 void Game::update(double deltaTime) {
+    if (input_.wasPressed(SDL_SCANCODE_M)) {
+        audio_.toggleMute();
+    }
+
     // Effects keep animating in every state, so the last explosion
     // is not frozen when the wave ends.
     updateEffects(deltaTime);
@@ -106,7 +110,12 @@ void Game::update(double deltaTime) {
 
 void Game::updatePlaying(double deltaTime) {
     player_.update(deltaTime, input_);
-    invaderGrid_.update(deltaTime);
+
+    if (invaderGrid_.update(deltaTime) > 0) {
+        // The marching beat: four notes in a repeating cycle, one per formation step.
+        audio_.play(Audio::stepSound(stepSoundIndex_++));
+    }
+
     updateUfo(deltaTime);
 
     if (input_.wasPressed(SDL_SCANCODE_SPACE) &&
@@ -151,7 +160,7 @@ void Game::updateUfo(double deltaTime) {
     if (ufo_) {
         ufo_->update(deltaTime);
         if (ufo_->isOffscreen()) {
-            ufo_.reset();
+            removeUfo();
         }
         return;  // Only one UFO at a time; the timer waits until it is gone
     }
@@ -188,6 +197,7 @@ void Game::spawnPlayerBullet() {
     const float y = player_.top() - static_cast<float>(sprite.h);
 
     playerBullets_.emplace_back(x, y, -Config::kPlayerBulletSpeed, sprite);
+    audio_.play(Sound::PlayerShoot);
 }
 
 void Game::spawnInvaderBullet() {
@@ -212,6 +222,7 @@ void Game::spawnUfo() {
     const int points = Config::kUfoPoints[pick(rng_)];
 
     ufo_.emplace(direction, points);
+    audio_.startLoop(Sound::UfoFlying);
 }
 
 void Game::createBarriers() {
@@ -263,6 +274,7 @@ void Game::handleCollisions() {
                 const Point center = centerOf(invader.hitbox());
                 explosions_.emplace_back(center.x, center.y);
 
+                audio_.play(Sound::InvaderKilled);                 // NEW
                 score_ += invader.points();
                 invader.kill();
                 bullet.destroy();
@@ -277,7 +289,8 @@ void Game::handleCollisions() {
             popups_.push_back(ScorePopup{center.x, center.y, ufo_->points(), Config::kPopupDuration});
 
             score_ += ufo_->points();
-            ufo_.reset();  // The UFO is gone: read what we need from it BEFORE this line
+            audio_.play(Sound::UfoKilled);                         // NEW
+            removeUfo();  // The UFO is gone: read what we need from it BEFORE this line
             bullet.destroy();
         }
     }
@@ -294,6 +307,7 @@ void Game::handleCollisions() {
                 const Point center = centerOf(playerBox);
                 explosions_.emplace_back(center.x, center.y);
 
+                audio_.play(Sound::PlayerHit);                     // NEW
                 --lives_;
                 player_.hit();
             }
@@ -306,8 +320,12 @@ void Game::updateGameState() {
     // the player does, the player still loses.
     if (lives_ <= 0 || invaderGrid_.hasReachedY(player_.top())) {
         state_ = GameState::GameOver;
+        removeUfo();  // Do not leave the siren running over the game over screen
+        audio_.play(Sound::GameOver);
     } else if (invaderGrid_.aliveCount() == 0) {
         state_ = GameState::WaveCleared;
+        removeUfo();
+        audio_.play(Sound::WaveCleared);
     }
 }
 
@@ -319,7 +337,8 @@ void Game::resetField() {
     invaderBullets_.clear();
     explosions_.clear();
     popups_.clear();
-    ufo_.reset();
+    removeUfo();
+    stepSoundIndex_       = 0;
     ufoTimer_             = randomInRange(Config::kUfoDelayMin, Config::kUfoDelayMax);
     invaderShotTimer_     = 0.0;
     nextInvaderShotDelay_ = Config::kInvaderShotDelayMax;
@@ -337,6 +356,11 @@ void Game::restart() {
     waveIndex_ = 0;
     player_    = Player();
     resetField();
+}
+
+void Game::removeUfo() {
+    ufo_.reset();
+    audio_.stopLoop(Sound::UfoFlying);  // Harmless if the siren was not playing
 }
 
 double Game::randomInRange(double low, double high) {
